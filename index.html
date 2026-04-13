@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sehat & Keluarga App</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f3;
+    margin: 0;
+    padding: 15px;
+}
+
+h1 {
+    text-align: center;
+    color: #0a6c74;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    color: #2e8b57;
+}
+
+.section h3 {
+    margin-bottom: 5px;
+}
+
+label {
+    display: block;
+    margin: 4px 0;
+}
+
+.progress {
+    height: 10px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #2e8b57;
+}
+
+input[type="number"] {
+    padding: 5px;
+    width: 80px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 Checklist Sehat & Keluarga</h1>
+
+<div class="container">
+
+<div class="card">
+<h2>🎯 Target Berat Badan</h2>
+Target: <input type="number" id="target"> kg  
+Sekarang: <input type="number" id="current"> kg  
+<button onclick="saveWeight()">Simpan</button>
+<p id="weightInfo"></p>
+</div>
+
+<div id="app"></div>
+
+</div>
+
+<script>
+const days = ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+
+const sections = {
+    "🌅 Pagi": ["Minum air putih","Olahraga ringan","Sarapan sehat"],
+    "💼 Kerja": ["Makan sehat","Minum cukup","Hindari gorengan/manis"],
+    "👨‍👩‍👧 Keluarga": ["Ngobrol tanpa HP","Main bareng","Quality time"],
+    "🌙 Malam": ["Makan ringan","Tidak begadang","Tidur cukup"]
+};
+
+const app = document.getElementById("app");
+
+function saveData() {
+    const checks = document.querySelectorAll("input[type=checkbox]");
+    let data = [];
+    checks.forEach(c => data.push(c.checked));
+    localStorage.setItem("checklist", JSON.stringify(data));
+    updateProgress();
+}
+
+function loadData() {
+    let data = JSON.parse(localStorage.getItem("checklist")) || [];
+    const checks = document.querySelectorAll("input[type=checkbox]");
+    checks.forEach((c,i) => c.checked = data[i] || false);
+    updateProgress();
+}
+
+function updateProgress() {
+    const checks = document.querySelectorAll("input[type=checkbox]");
+    let total = checks.length;
+    let checked = [...checks].filter(c => c.checked).length;
+    let percent = Math.round((checked/total)*100);
+
+    document.getElementById("progressText").innerText = percent + "%";
+    document.getElementById("bar").style.width = percent + "%";
+}
+
+days.forEach(day => {
+    const div = document.createElement("div");
+    div.className = "card";
+
+    let html = `<h2>${day}</h2>`;
+
+    for (let section in sections) {
+        html += `<div class="section"><h3>${section}</h3>`;
+        sections[section].forEach(item => {
+            html += `<label><input type="checkbox" onchange="saveData()"> ${item}</label>`;
+        });
+        html += `</div>`;
+    }
+
+    div.innerHTML = html;
+    app.appendChild(div);
+});
+
+app.innerHTML += `
+<div class="card">
+<h2>📊 Progress Mingguan: <span id="progressText">0%</span></h2>
+<div class="progress"><div id="bar" class="progress-bar"></div></div>
+</div>
+`;
+
+function saveWeight() {
+    let target = document.getElementById("target").value;
+    let current = document.getElementById("current").value;
+    localStorage.setItem("target", target);
+    localStorage.setItem("current", current);
+    showWeight();
+}
+
+function showWeight() {
+    let t = localStorage.getItem("target");
+    let c = localStorage.getItem("current");
+    if(t && c){
+        document.getElementById("weightInfo").innerText =
+        "Sisa: " + (c - t) + " kg lagi!";
+    }
+}
+
+loadData();
+showWeight();
+</script>
+
+</body>
+</html>
